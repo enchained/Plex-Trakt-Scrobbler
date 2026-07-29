@@ -107,18 +107,33 @@ class Base(object):
             log.warn('Matcher didn\'t return a valid result - season_num: %r, episodes: %r', season_num, episodes)
             episode_num = episode.index
 
-        # Get the show metadata
-        if episode.show:
-            show_metadata = Metadata.get(episode.show.rating_key)
-            show_ids = Identifier.get_ids(show_metadata.guids, strict=False)
-        
-        if show_metadata:
-            show = {
-                'title': show_metadata.title,
-                'year': show_metadata.year,
-                
-                'ids': show_ids
-            }
+                # Retrieve show metadata
+        if not episode.show:
+            log.warn('Unable to retrieve show reference for episode: %r', episode)
+            return None
+
+        show_metadata = Metadata.get(episode.show.rating_key)
+        if not show_metadata:
+            log.warn(
+                'Unable to retrieve show metadata for rating_key %r',
+                episode.show.rating_key
+            )
+            return None
+
+        show_ids = Identifier.get_ids(show_metadata.guids, strict=False)
+        if not show_ids:
+            log.warn(
+                'Unable to retrieve show identifiers for rating_key %r',
+                episode.show.rating_key
+            )
+            return None
+
+        show = {
+            'title': show_metadata.title,
+            'year': show_metadata.year,
+
+            'ids': show_ids
+        }
 
         # Build request
         return {

@@ -107,7 +107,11 @@ class Base(object):
             log.warn('Matcher didn\'t return a valid result - season_num: %r, episodes: %r', season_num, episodes)
             episode_num = episode.index
 
-                # Retrieve show metadata
+        # Process GUID episode identifier overrides
+        if guid.season is not None:
+            season_num = guid.season
+
+        # Retrieve show metadata
         if not episode.show:
             log.warn('Unable to retrieve show reference for episode: %r', episode)
             return None
